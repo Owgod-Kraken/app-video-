@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -83,18 +84,17 @@ class PersonaViewModel(private val repository: PersonaRepository) : ViewModel() 
 
     fun loadPersona(id: Long) {
         viewModelScope.launch {
-            repository.getPersonaById(id).collect { persona ->
-                persona?.let {
-                    _selectedPersona.value = it
-                    _formState.value = PersonaFormState(
-                        nombre = it.nombre,
-                        direccion = it.direccion,
-                        calle = it.calle,
-                        codigoPostal = it.codigoPostal,
-                        ciudad = it.ciudad,
-                        estado = it.estado
-                    )
-                }
+            val persona = repository.getPersonaById(id).firstOrNull()
+            persona?.let {
+                _selectedPersona.value = it
+                _formState.value = PersonaFormState(
+                    nombre = it.nombre,
+                    direccion = it.direccion,
+                    calle = it.calle,
+                    codigoPostal = it.codigoPostal,
+                    ciudad = it.ciudad,
+                    estado = it.estado
+                )
             }
         }
     }
